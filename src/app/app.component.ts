@@ -4,6 +4,7 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { ParticleBackgroundComponent } from './components/particle-background/particle-background.component';
 import { portfolioContent } from './data/portfolio-content';
+import { CanonicalLinkService } from './services/canonical-link.service';
 import { PortfolioLanguageService } from './services/portfolio-language.service';
 
 @Component({
@@ -18,6 +19,11 @@ export class AppComponent {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   readonly skipLabel = computed(() => portfolioContent[this.languageService.language()].nav.skipToContent);
+
+  constructor() {
+    // Created before the first navigation ends, so even the landing route gets its canonical link.
+    inject(CanonicalLinkService);
+  }
 
   // Moves keyboard focus past the navigation; preventDefault keeps "#main-content" out of the URL.
   skipToContent(event: Event): void {

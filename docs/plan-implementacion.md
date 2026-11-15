@@ -55,7 +55,7 @@ Objetivo: el código en GitHub al día, con tests, lint y CI funcionando, y la w
 - [x] **F0.5 · Media — CI con GitHub Actions** *(hecho 2026-11-07; `.github/workflows/ci.yml` en verde en GitHub)*
   - Workflow en push y pull request: `npm ci` → lint → tests headless → `ng build`.
 
-- [ ] **F0.6 · Alta — Deploy del front**
+- [x] **F0.6 · Alta — Deploy del front** *(hecho 2026-11-15: https://razamy-s-portfolio.ddmartinezpro.workers.dev)*
   - Elegir entre Vercel y Cloudflare Pages (ver [Anexo B](#anexo-b--opciones-de-hosting-gratuito)); ambos sirven para un portfolio personal gratis.
   - **GitHub Pages ya está activado en el repo** (modo antiguo, desde `main` /raíz): publica el README y `docs/` como web Jekyll en `ddmartinezpro.github.io/Razamy-s-Portfolio/`, no la app Angular. Si el front va a Vercel o Cloudflare, desactivarlo en Settings → Pages. Tercera opción: publicar la app en GitHub Pages con un workflow de Actions (gratis, solo estático; requiere `--base-href /Razamy-s-Portfolio/` y copiar `index.html` a `404.html` para las rutas del SPA).
   - Configurar: directorio de salida `dist/razamy-portfolio/browser`, regla de SPA (toda ruta → `index.html`), `ngsw-worker.js` y `ngsw.json` sin caché (`Cache-Control: no-cache`), previews por pull request.
@@ -63,7 +63,7 @@ Objetivo: el código en GitHub al día, con tests, lint y CI funcionando, y la w
   - **Antes de publicar** debe estar hecho F1.9 (que Ventas no se vea rota).
   - *Hecho cuando:* la URL pública carga, navega a `/demos/cv-generator` recargando la página sin 404, y la PWA se instala.
   - **Preparado 2026-11-15:** `.node-version` (24.17.0, también lo usa el CI) y `public/_headers` (service worker sin caché + cabeceras básicas).
-  - **En curso 2026-11-15:** en Cloudflare se creó un **Worker** con Workers Builds (`razamy-s-portfolio`), no un proyecto de Pages. El Worker lee `wrangler.jsonc` del repo: sirve `dist/razamy-portfolio/browser` como static assets, con `not_found_handling: "single-page-application"` (sin eso, recargar `/demos/...` da 404) y `workers_dev: true`. En Settings → Build: comando de build `npm run build`, comando de deploy `npx wrangler deploy`, rama `main`. Falta: activar la URL `*.workers.dev` (pestaña Domains del Worker), comprobar el "Hecho cuando" y anotar la URL pública aquí y en el README.
+  - **Hecho 2026-11-15:** en Cloudflare se creó un **Worker** con Workers Builds (`razamy-s-portfolio`), no un proyecto de Pages. El Worker lee `wrangler.jsonc` del repo: sirve `dist/razamy-portfolio/browser` como static assets, con `not_found_handling: "single-page-application"` (sin eso, recargar `/demos/...` da 404) y `workers_dev: true`. En Settings → Build: comando de build `npm run build`, comando de deploy `npx wrangler deploy`, rama `main`. Comprobado tras el primer deploy: todas las rutas (también recargando `/demos/...`) responden con la app, `_headers` se aplica y `ngsw-worker.js` sale con `no-cache`. URL anotada en el README.
 
 - [x] **F0.7 · Baja — Limpieza de código muerto** *(hecho 2026-11-07, salvo la decisión sobre los logos `razamy_*`)*
   - Quitar `title` de `AppComponent`.
@@ -181,7 +181,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
   - Depende del dominio final (F0.6). La imagen OG hay que diseñarla.
   - *Hecho cuando:* el enlace se ve con imagen y texto en LinkedIn (comprobar con su Post Inspector).
   - **Hecho 2026-11-07:** Open Graph/Twitter sin URL, JSON-LD `Person`, `robots.txt` y la imagen `public/og-image.jpg` (1200×630, 44 kB; plantilla en `scripts/og-image.html`, se regenera con `npm run og-image`).
-  - **Pendiente del dominio:** añadir en `index.html` (con `https://DOMINIO`):
+  - **Hecho 2026-11-15 con la URL de Cloudflare:** `og:image` y `twitter:image` absolutas, `url` en el JSON-LD, `public/sitemap.xml` (home y las dos demos) y la línea `Sitemap:` en `robots.txt`. El `canonical` lo pone `CanonicalLinkService` según la ruta (sin query ni hash) y no hay `og:url`: todas las rutas sirven el mismo `index.html`, y una URL fija marcaría las demos como copia de la home. Falta que David compruebe la vista previa en el Post Inspector de LinkedIn. Lo que se había previsto añadir era:
     ```html
     <link rel="canonical" href="https://DOMINIO/">
     <meta property="og:url" content="https://DOMINIO/">
@@ -404,6 +404,7 @@ Una tarea está terminada cuando, además de su criterio propio:
 | 2026-11-15 | CV: "más de 4 años" / "4+ years" (la cifra de la home redondea los años desde enero 2023, así coincide). Los "estados de pago" de SourTrack son "invoice orders" en inglés. |
 | 2026-11-15 | La tarjeta de Ventas enlaza ya a la demo (se quita `comingSoon`): el modo demo funciona sin back público. |
 | 2026-11-15 | Contacto: LinkedIn y GitHub como iconos en la tarjeta; en el footer siguen como texto. |
+| 2026-11-15 | URL pública: https://razamy-s-portfolio.ddmartinezpro.workers.dev. Canonical por ruta desde JS (`CanonicalLinkService`) y sin `og:url`, porque todas las rutas comparten `index.html`. Si se añade un dominio propio, cambiar la URL en los sitios que lista CLAUDE.md. |
 
 ---
 

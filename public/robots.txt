@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://razamy-s-portfolio.ddmartinezpro.workers.dev/sitemap.xml

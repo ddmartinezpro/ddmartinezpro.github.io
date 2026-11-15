@@ -2,7 +2,7 @@
 
 Portfolio personal de **David Díaz Martínez**, desarrollador web Full Stack especializado en Angular y TypeScript. Muestra experiencia, stack, proyectos y demos interactivas, en español e inglés y con tema claro/oscuro.
 
-> 🌐 Web publicada: *pendiente de despliegue* (ver [plan](docs/plan-implementacion.md), tarea F0.6).
+> 🌐 Web publicada: **https://razamy-s-portfolio.ddmartinezpro.workers.dev**
 
 ## Características
 
@@ -11,13 +11,13 @@ Portfolio personal de **David Díaz Martínez**, desarrollador web Full Stack es
 - **Fondo de partículas** en canvas y animaciones de aparición al hacer scroll, desactivadas con `prefers-reduced-motion`.
 - **Galería de proyectos** con capturas de trabajos reales.
 - **Demos interactivas:**
-  - **CV Generator** — editor de CV a partir de un JSON, con dos formatos (AWS y visual) y descarga en PDF.
-  - **Gestión de Ventas** — CRUD administrativo contra una API REST en ASP.NET Core + PostgreSQL (en desarrollo).
+  - **CV Generator** — editor de CV a partir de un JSON, con dos formatos (AWS y visual) y descarga en PDF (como imagen o con texto seleccionable).
+  - **Gestión de Ventas** — CRUD administrativo de seis colecciones relacionadas para una API REST en ASP.NET Core + PostgreSQL; mientras la API no está publicada, funciona en modo demo dentro del navegador.
 - **PWA** instalable con service worker.
 
 ## Stack
 
-Angular 22 (componentes standalone, signals, sin zone.js) · TypeScript · CSS con custom properties · html2pdf.js · Karma + Jasmine · ESLint (angular-eslint) · Prettier · GitHub Actions.
+Angular 22 (componentes standalone, signals, sin zone.js) · TypeScript · CSS con custom properties · html2pdf.js · Karma + Jasmine · ESLint (angular-eslint) · Prettier · GitHub Actions · Cloudflare Workers.
 
 ## Desarrollo
 
@@ -50,7 +50,7 @@ src/app/
 ├── components/       # home, navbar, footer, fondo de partículas y demos/
 ├── data/             # portfolio-content.ts: todo el texto en ES y EN
 ├── directives/       # reveal-on-scroll (animación al entrar en pantalla)
-└── services/         # idioma, tema y API de la demo de Ventas
+└── services/         # idioma, tema y URL canónica
 ```
 
 - Textos nuevos: añadirlos a la interfaz `PortfolioContent` y rellenar **ambos** idiomas.
