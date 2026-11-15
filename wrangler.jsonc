@@ -1,0 +1,16 @@
+// Cloudflare Workers (static assets) deployment of the portfolio.
+// Workers Builds runs `npm run build` and then `npx wrangler deploy`, which reads this file.
+// https://developers.cloudflare.com/workers/static-assets/
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "razamy-s-portfolio",
+  "compatibility_date": "2026-11-01",
+  // Public URL: https://razamy-s-portfolio.<account>.workers.dev
+  "workers_dev": true,
+  "assets": {
+    // Angular production build output (see angular.json).
+    "directory": "./dist/razamy-portfolio/browser",
+    // SPA: any path without a file (e.g. /demos/ventas on reload) is answered with index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

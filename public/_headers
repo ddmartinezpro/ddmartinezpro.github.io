@@ -1,0 +1,14 @@
+# Cloudflare Pages response headers (copied to the build output root). https://developers.cloudflare.com/pages/configuration/headers/
+
+# Angular service worker: always revalidate, so visitors get new versions right after a deploy.
+/ngsw-worker.js
+  Cache-Control: no-cache
+/ngsw.json
+  Cache-Control: no-cache
+
+# Basic hardening for every page.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -137,6 +137,8 @@
 
 .profile-card img {
   width: 82px;
+  /* The width/height attributes only reserve the aspect ratio; without this the 256px height attribute wins. */
+  height: auto;
   aspect-ratio: 1;
   border-radius: 22px;
   object-fit: cover;
@@ -651,11 +653,26 @@
   font-size: 17px;
 }
 
-/* Capped width so five actions wrap into two rows instead of squeezing the copy column. */
+/* Capped width so the actions wrap into two rows instead of squeezing the copy column. */
 .contact-actions {
   justify-content: flex-end;
   max-width: 440px;
   margin-top: 0;
+}
+
+.social-links {
+  display: flex;
+  gap: 12px;
+}
+
+.button.icon-button {
+  width: 46px;
+  padding: 0;
+}
+
+.button.icon-button:hover {
+  border-color: var(--color-blue);
+  color: var(--color-blue);
 }
 
 .button.cta-pulse {
@@ -1151,6 +1168,14 @@
 
   .contact-actions .button {
     min-height: 48px;
+  }
+
+  .social-links {
+    justify-content: center;
+  }
+
+  .contact-actions .icon-button {
+    width: 48px;
   }
 
   .project-modal {

@@ -62,6 +62,8 @@ Objetivo: el código en GitHub al día, con tests, lint y CI funcionando, y la w
   - Dominio propio opcional.
   - **Antes de publicar** debe estar hecho F1.9 (que Ventas no se vea rota).
   - *Hecho cuando:* la URL pública carga, navega a `/demos/cv-generator` recargando la página sin 404, y la PWA se instala.
+  - **Preparado 2026-11-15:** `.node-version` (24.17.0, también lo usa el CI) y `public/_headers` (service worker sin caché + cabeceras básicas).
+  - **En curso 2026-11-15:** en Cloudflare se creó un **Worker** con Workers Builds (`razamy-s-portfolio`), no un proyecto de Pages. El Worker lee `wrangler.jsonc` del repo: sirve `dist/razamy-portfolio/browser` como static assets, con `not_found_handling: "single-page-application"` (sin eso, recargar `/demos/...` da 404) y `workers_dev: true`. En Settings → Build: comando de build `npm run build`, comando de deploy `npx wrangler deploy`, rama `main`. Falta: activar la URL `*.workers.dev` (pestaña Domains del Worker), comprobar el "Hecho cuando" y anotar la URL pública aquí y en el README.
 
 - [x] **F0.7 · Baja — Limpieza de código muerto** *(hecho 2026-11-07, salvo la decisión sobre los logos `razamy_*`)*
   - Quitar `title` de `AppComponent`.
@@ -91,7 +93,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
   - Ventas y el panel del CV Generator pasan a usar los tokens de `src/styles.css`. La hoja del CV (el "papel") sigue blanca con colores propios, pero acotados a su contenedor para que no le afecte el tema.
   - *Hecho cuando:* ambas demos se ven bien en claro y oscuro.
 
-- [ ] **F1.4 · Alta — CV en inglés** *(JSON ES/EN creados 2026-11-07 en `cv-generator/data/`; falta que David revise el inglés y generar el PDF EN)*
+- [x] **F1.4 · Alta — CV en inglés** *(JSON ES/EN creados 2026-11-07 en `cv-generator/data/`; David revisó el inglés el 2026-11-15 y el PDF EN se generó con `npm run cv-pdfs -- es en`)*
   - Hoy `David-Diaz-Martinez-CV-EN.pdf` y `-ES.pdf` son el mismo archivo (en español).
   - Claude traduce el JSON del CV al inglés → David revisa la redacción → se genera el PDF EN con el CV Generator (formato visual).
   - Guardar los JSON fuente en el repo (p. ej. `src/app/components/demos/cv-generator/data/cv-david.es.json` y `.en.json`) para poder regenerar.
@@ -118,7 +120,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
 - [x] **F1.9 · Alta — Ventas sin back público** *(hecho 2026-11-07: flag `comingSoon` en portfolio-content y aviso de API no disponible en la demo)*
   - Hasta F7, la demo de Ventas no puede funcionar en la web publicada.
   - La tarjeta de Ventas muestra "Próximamente" sin enlace a la demo (o la ruta muestra un aviso de "demo en construcción"), y la página no debe lanzar errores en consola si la API no responde (hoy lanza `ResourceValueError`).
-  - Se revierte en F7.8.
+  - Se revierte en F7.8. *(Revertido antes, el 2026-11-15: con el modo demo de F6.9 la demo funciona sin back.)*
 
 ---
 
@@ -265,7 +267,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
 
 - [x] **F5.9 · Baja — Tests** *(hecho 2026-11-10: `cv-parser.spec.ts` y specs del componente (31 tests en total))* de la validación del JSON.
 
-- [ ] **F5.10 · Media — Regenerar los CV del portfolio (ES y EN) con "PDF con texto"** *(ES regenerado 2026-11-10 con `npm run cv-pdfs -- es` (texto seleccionable, 121 kB); EN pendiente de que David apruebe la traducción → `npm run cv-pdfs -- en`)* y reemplazar los de `src/assets/cv/`.
+- [x] **F5.10 · Media — Regenerar los CV del portfolio (ES y EN) con "PDF con texto"** *(hecho 2026-11-15: `npm run cv-pdfs -- es en`, una página cada uno, texto seleccionable, ~120 kB; incluye "4+ años")* y reemplazar los de `src/assets/cv/`.
 
 ---
 
@@ -273,49 +275,49 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
 
 Todo el trabajo de front y estilos, antes de conectar el back definitivo.
 
-- [ ] **F6.1 · Alta — URL de la API configurable**
+- [x] **F6.1 · Alta — URL de la API configurable** *(hecho 2026-11-10: token `VENTAS_API_URL` desde `src/environments`; desarrollo `http://localhost:5297/api`, producción `null` (modo demo))*
   - `InjectionToken` `API_BASE_URL` en `app.config.ts`, con valores por entorno (`environment.ts` / `environment.development.ts` + `fileReplacements`). Desarrollo: `http://localhost:5297/api`.
 
-- [ ] **F6.2 · Alta — Refactor del CRUD**
+- [x] **F6.2 · Alta — Refactor del CRUD** *(hecho 2026-11-10: `VentasBackend` (HTTP y demo), `VentasStore` y un único `EntityCrudComponent` configurado por entidad en `data/entities.ts`; formularios reactivos. Se eliminó `services/ventas.service.ts`)*
   - Hoy hay 6 bloques casi idénticos (593 líneas de TS, 545 de HTML) y 30 métodos repetidos en el servicio.
   - Servicio genérico `CrudApi<T, TPayload>` y componente/configuración por entidad (columnas, campos del formulario, textos).
   - Formularios reactivos tipados en lugar de `ngModel` sobre objetos sueltos.
 
-- [ ] **F6.3 · Alta — Estados de carga, error y vacío**
+- [x] **F6.3 · Alta — Estados de carga, error y vacío** *(hecho 2026-11-10: carga, error con "Recargar", vacío vs. sin resultados, botones desactivados al guardar)*
   - Banner de error con "Reintentar" cuando la API no responde (distinto de "no hay datos").
   - Indicador de carga; botones deshabilitados mientras se guarda (hoy se puede enviar dos veces).
 
-- [ ] **F6.4 · Alta — Tema, idioma y fuentes del sitio**
+- [x] **F6.4 · Alta — Tema, idioma y fuentes del sitio** *(hecho 2026-11-10: textos ES/EN en `data/ventas-texts.ts` según el idioma del sitio; fechas y moneda con `Intl`)*
   - Tokens de tema (ver F1.3), textos traducidos usando `PortfolioLanguageService`, fuentes del sitio.
 
-- [ ] **F6.5 · Media — Formularios y validación**
+- [x] **F6.5 · Media — Formularios y validación** *(hecho 2026-11-10: `<form>` con etiquetas asociadas y error por campo; reglas: importes > 0, stock disponible, fechas de pago/liquidación ≥ venta, aviso si precio de venta < compra)*
   - `<form>` con envío por Enter, `<label for>` asociados, mensajes de error por campo.
   - Reglas: cantidades y precios > 0, `precioVenta` ≥ `precio` (aviso), cantidad vendida ≤ stock, `fechaPago` ≥ `fechaVenta`.
 
-- [ ] **F6.6 · Media — Tablas**
+- [x] **F6.6 · Media — Tablas** *(hecho 2026-11-10: tarjetas en móvil, formulario encima en las tablas anchas, moneda (USD, constante `CURRENCY`) y fechas locales, acciones con el nombre del registro, foco al formulario al editar)*
   - En móvil: scroll horizontal o diseño en tarjetas (hoy se aplastan las de 8–11 columnas).
   - Formato de moneda y fechas (definir la moneda); acciones con contexto ("Editar Producto X").
   - Al editar en móvil, llevar el foco y el scroll al formulario.
 
-- [ ] **F6.7 · Media — Diálogos y avisos propios**
+- [x] **F6.7 · Media — Diálogos y avisos propios** *(hecho 2026-11-10: confirmación con `<dialog>` y avisos con `role=status/alert` y temporizador limpiado)*
   - Confirmación de borrado con `<dialog>` en lugar de `confirm()`.
   - Avisos con `role="status"`/`role="alert"`, temporizadores limpiados al salir.
 
-- [ ] **F6.8 · Media — Errores del back legibles**
+- [x] **F6.8 · Media — Errores del back legibles** *(hecho 2026-11-10)*
   - Leer tanto `{ message }` como el formato estándar de ASP.NET (`ProblemDetails`: `title`, `detail`, `errors`).
 
-- [ ] **F6.9 · Media — Modo demo (sin servidor)**
+- [x] **F6.9 · Media — Modo demo (sin servidor)** *(hecho 2026-11-10: `DemoVentasBackend` con datos de ejemplo en localStorage, mismas reglas de negocio que F7.2 y paso automático al modo demo si la API no responde (botones "Reintentar con la API" y "Restablecer datos"))*
   - Interfaz `VentasApi` con dos implementaciones: HTTP y en memoria/localStorage con datos de ejemplo.
   - Si la API no responde, pasar al modo demo con un aviso "Modo demo: los datos se guardan solo en tu navegador".
   - Permite publicar la demo aunque el back esté dormido o caído.
 
-- [ ] **F6.10 · Media — Panel de indicadores, búsqueda y filtros**
+- [x] **F6.10 · Media — Panel de indicadores, búsqueda y filtros** *(hecho 2026-11-10: ventas, ingresos y margen del mes (sin canceladas) y productos con poco stock; búsqueda sin tildes, filtro por estado/categoría y paginación de 8)*
   - Ventas del mes, ingresos, margen (`precioVenta` − `precio`), productos con poco stock.
   - Búsqueda, filtros y paginación en las tablas.
 
-- [ ] **F6.11 · Baja — Miniatura de la imagen del producto** (`productoImg`, hoy se guarda pero no se muestra).
+- [x] **F6.11 · Baja — Miniatura de la imagen del producto** *(hecho 2026-11-10)* (`productoImg`, hoy se guarda pero no se muestra).
 
-- [ ] **F6.12 · Baja — Tests** del servicio genérico y del modo demo.
+- [x] **F6.12 · Baja — Tests** *(hecho 2026-11-10: reglas del backend demo, lectura de errores y componente en modo demo (46 tests en total))* del servicio genérico y del modo demo.
 
 ---
 
@@ -396,6 +398,12 @@ Una tarea está terminada cuando, además de su criterio propio:
 | 2026-11-07 | SEO: metaetiquetas primero; prerender solo si sobra tiempo (prioridad baja). |
 | 2026-11-07 | Tests: mínimo razonable, sin objetivo de cobertura. |
 | 2026-11-07 | Solo prioridades (Alta/Media/Baja), sin estimaciones de tiempo. |
+| 2026-11-10 | Ventas: modo demo en el navegador mientras no haya API pública; misma interfaz `VentasBackend` para HTTP y demo. |
+| 2026-11-10 | Ventas: precios en USD (constante `CURRENCY` en `entity-crud.component.ts`). Confirmado por David el 2026-11-15. |
+| 2026-11-15 | Hosting del front: Cloudflare, como Worker con static assets y Workers Builds (conectado al repo de GitHub, despliegue automático en cada push a `main`; configuración en `wrangler.jsonc`). |
+| 2026-11-15 | CV: "más de 4 años" / "4+ years" (la cifra de la home redondea los años desde enero 2023, así coincide). Los "estados de pago" de SourTrack son "invoice orders" en inglés. |
+| 2026-11-15 | La tarjeta de Ventas enlaza ya a la demo (se quita `comingSoon`): el modo demo funciona sin back público. |
+| 2026-11-15 | Contacto: LinkedIn y GitHub como iconos en la tarjeta; en el footer siguen como texto. |
 
 ---
 

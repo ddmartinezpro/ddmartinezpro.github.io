@@ -262,12 +262,29 @@
         }
       </button>
       <a class="button ghost" [href]="'tel:' + contact.phone.replaceAll(' ', '')">{{ content().contactActions.phone }}</a>
-      <a class="button link" [href]="contact.linkedinUrl" target="_blank" rel="noreferrer">
-        {{ content().contactActions.linkedin }}
-      </a>
-      <a class="button link" [href]="contact.githubUrl" target="_blank" rel="noreferrer">
-        {{ content().contactActions.github }}
-      </a>
+      <!-- Platform icons (the footer keeps the text links); the name is announced via aria-label. -->
+      <div class="social-links">
+        <a
+          class="button ghost icon-button"
+          [href]="contact.linkedinUrl"
+          target="_blank"
+          rel="noreferrer"
+          [attr.aria-label]="content().contactActions.linkedin"
+          [attr.title]="content().contactActions.linkedin"
+        >
+          <span class="social-icon" style="--icon: url(assets/icons/brand-linkedin.svg)" aria-hidden="true"></span>
+        </a>
+        <a
+          class="button ghost icon-button"
+          [href]="contact.githubUrl"
+          target="_blank"
+          rel="noreferrer"
+          [attr.aria-label]="content().contactActions.github"
+          [attr.title]="content().contactActions.github"
+        >
+          <span class="social-icon" style="--icon: url(assets/icons/brand-github.svg)" aria-hidden="true"></span>
+        </a>
+      </div>
     </div>
     <!-- Announces the copy result to screen readers (the button label changes too). -->
     <span class="sr-only" aria-live="polite">

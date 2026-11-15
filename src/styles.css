@@ -179,6 +179,15 @@ main:focus {
   transform: none;
 }
 
+/* Monochrome icon from an SVG file (set --icon: url(...)), tinted with the current text colour. */
+.social-icon {
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
 /* Visually hidden but still read by screen readers (live regions, extra labels). */
 .sr-only {
   position: absolute;

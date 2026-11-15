@@ -43,11 +43,9 @@ module.exports = defineConfig([
   },
   // TEMPORARY: known accessibility/typing debt that docs/plan-implementacion.md already schedules.
   // Downgraded to warnings so CI stays green; remove each entry when its task is done.
-  //   ventas                       -> F6.5
   //   three-logo                   -> F8.2
   {
     files: [
-      "src/app/components/demos/ventas/*.html",
       "src/app/components/navbar/three-logo/*.html",
     ],
     rules: {

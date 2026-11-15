@@ -111,8 +111,8 @@ export const portfolioContact = {
   githubUrl: 'https://github.com/ddmartinezpro',
 };
 
-/** Whole years since the first professional role (January 2023), so the stat never goes stale. */
-const yearsOfExperience = Math.floor((Date.now() - new Date(2023, 0, 1).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+/** Years since the first professional role (January 2023), rounded like the CV ("4+"), so the stat never goes stale. */
+const yearsOfExperience = Math.round((Date.now() - new Date(2023, 0, 1).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
 
 export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
   es: {
@@ -301,7 +301,6 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
         images: ['assets/img/projects/admin-orders'],
         tags: ['Angular', 'REST API', 'Forms'],
         internalLink: '/demos/ventas',
-        comingSoon: true,
       },
     ],
     services: [
@@ -447,7 +446,7 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
         role: 'Frontend Developer',
         period: 'Feb 2025 - Nov 2025',
         link: 'https://app.sourtrack.com/',
-        highlights: ['Project and operation management', 'Payment statements and purchase orders'],
+        highlights: ['Project and operation management', 'Invoice orders and purchase orders'],
       },
       {
         company: 'LogicPlaces',
@@ -483,7 +482,7 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
       {
         title: 'SourTrack',
         eyebrow: 'Project operations',
-        description: 'Project, service, order, operation and payment statement management.',
+        description: 'Project, service, order, operation and invoice order management.',
         image: 'assets/img/projects/sourtrack-projects',
         images: ['assets/img/projects/sourtrack-projects'],
         tags: ['Angular', 'UX', 'Data tables'],
@@ -506,7 +505,6 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
         images: ['assets/img/projects/admin-orders'],
         tags: ['Angular', 'REST API', 'Forms'],
         internalLink: '/demos/ventas',
-        comingSoon: true,
       },
     ],
     services: [

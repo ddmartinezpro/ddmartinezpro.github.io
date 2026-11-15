@@ -1,0 +1,201 @@
+<!-- Wide tables (sales, products) go below the form so every column and the row actions stay visible. -->
+<div class="content-grid" [class.stacked]="config.columns.length > 4">
+  <!--   Form   -->
+  <form #formCard class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ (editing() ? texts().form.edit : texts().form.create).replace('{entity}', entityTexts().singular) }}</h2>
+    <p class="hint">{{ texts().form.requiredHint }}</p>
+
+    <div class="form-grid">
+      @for (field of config.fields; track field.key) {
+        @let error = errorFor(field);
+        <div class="form-group" [class.wide]="field.wide">
+          @if (field.type === 'checkbox') {
+            <label class="checkbox" [for]="fieldId(field)">
+              <input type="checkbox" [id]="fieldId(field)" [formControlName]="field.key">
+              {{ texts().fields[field.key] }}
+            </label>
+          } @else {
+            <label [for]="fieldId(field)">
+              {{ texts().fields[field.key] }}@if (field.required) {<span aria-hidden="true"> *</span>}
+            </label>
+
+            @switch (field.type) {
+              @case ('select') {
+                <select
+                  [id]="fieldId(field)"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="error ? true : null"
+                  [attr.aria-describedby]="error ? fieldId(field) + '-error' : null"
+                >
+                  <option [ngValue]="null" disabled>{{ texts().form.choose }}</option>
+                  @for (option of options()[field.options!] ?? []; track option.id) {
+                    <option [ngValue]="option.id">{{ option.label }}</option>
+                  }
+                </select>
+              }
+              @case ('textarea') {
+                <textarea
+                  rows="3"
+                  [id]="fieldId(field)"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="error ? true : null"
+                  [attr.aria-describedby]="error ? fieldId(field) + '-error' : null"
+                ></textarea>
+              }
+              @default {
+                <input
+                  [id]="fieldId(field)"
+                  [type]="field.type === 'money' || field.type === 'integer' ? 'number' : field.type"
+                  [attr.inputmode]="field.type === 'money' ? 'decimal' : field.type === 'integer' ? 'numeric' : null"
+                  [attr.step]="field.type === 'money' ? '0.01' : field.type === 'integer' ? '1' : null"
+                  [attr.min]="field.min ?? null"
+                  [attr.autocomplete]="field.type === 'tel' ? 'tel' : 'off'"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="error ? true : null"
+                  [attr.aria-describedby]="error ? fieldId(field) + '-error' : null"
+                >
+              }
+            }
+          }
+          @if (error) {
+            <p class="field-error" [id]="fieldId(field) + '-error'">{{ error }}</p>
+          }
+        </div>
+      }
+    </div>
+
+    @for (warning of warnings(); track warning.message) {
+      <p class="field-warning" role="status">{{ warning.message }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="store.saving()">
+        {{ store.saving() ? texts().form.saving : editing() ? texts().form.submitEdit : texts().form.submitCreate }}
+      </button>
+      @if (editing()) {
+        <button type="button" class="btn btn-light" (click)="resetForm()">{{ texts().form.cancel }}</button>
+      }
+    </div>
+  </form>
+
+  <!--   List   -->
+  <section class="table-card" [attr.aria-labelledby]="uid + '-list'">
+    <div class="table-head">
+      <h2 [id]="uid + '-list'">{{ texts().table.list }} · {{ entityTexts().plural }}</h2>
+      <div class="table-tools">
+        <label class="sr-only" [for]="uid + '-search'">{{ texts().table.search }}</label>
+        <input
+          type="search"
+          [id]="uid + '-search'"
+          [placeholder]="texts().table.search + '…'"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+        >
+        @if (config.filter; as filter) {
+          <label class="sr-only" [for]="uid + '-filter'">{{ texts().fields[filter.field] }}</label>
+          <select [id]="uid + '-filter'" (change)="setFilter($any($event.target).value)">
+            <option value="">{{ texts().fields[filter.field] }}: {{ texts().table.allOptions }}</option>
+            @for (option of options()[filter.options] ?? []; track option.id) {
+              <option [value]="option.id" [selected]="filterId() === option.id">{{ option.label }}</option>
+            }
+          </select>
+        }
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            @for (column of config.columns; track column.key) {
+              <th scope="col" [class]="'col-' + column.kind">{{ texts().columns[column.key] }}</th>
+            }
+            <th scope="col" class="col-actions">{{ texts().table.actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of visible(); track item.id) {
+            <tr>
+              @for (column of config.columns; track column.key) {
+                <td [attr.data-label]="texts().columns[column.key]" [class]="'col-' + column.kind">
+                  @switch (column.kind) {
+                    @case ('image') {
+                      @if (raw(column, item)) {
+                        <img class="thumb" [src]="raw(column, item)" alt="" width="40" height="40" loading="lazy">
+                      } @else {
+                        <span class="thumb thumb-empty" [attr.title]="texts().table.noImage">—</span>
+                      }
+                    }
+                    @case ('stock') {
+                      {{ display(column, item) }}
+                      @if (isLowStock(column, item)) {
+                        <span class="badge warning">{{ texts().table.lowStock }}</span>
+                      }
+                    }
+                    @case ('badge') {
+                      <span class="badge" [class]="'badge ' + badgeTone(column, item)">{{ display(column, item) }}</span>
+                    }
+                    @default {
+                      {{ display(column, item) }}
+                    }
+                  }
+                </td>
+              }
+              <td class="col-actions" [attr.data-label]="texts().table.actions">
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-small btn-light"
+                    [attr.aria-label]="texts().table.edit + ': ' + config.name(item)"
+                    (click)="edit(item)"
+                  >
+                    {{ texts().table.edit }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-small btn-danger"
+                    [disabled]="store.saving()"
+                    [attr.aria-label]="texts().table.delete + ': ' + config.name(item)"
+                    (click)="askDelete(item)"
+                  >
+                    {{ texts().table.delete }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty" [attr.colspan]="config.columns.length + 1">
+                {{ store.loading() && !store.loaded() ? texts().table.loading : items().length ? texts().table.noResults : texts().table.empty }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (pages() > 1) {
+      <nav class="pagination" [attr.aria-label]="entityTexts().plural">
+        <button type="button" class="btn btn-small btn-light" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">
+          {{ texts().table.previous }}
+        </button>
+        <span aria-live="polite">{{ texts().table.page.replace('{page}', '' + currentPage()).replace('{pages}', '' + pages()) }}</span>
+        <button type="button" class="btn btn-small btn-light" [disabled]="currentPage() === pages()" (click)="goToPage(currentPage() + 1)">
+          {{ texts().table.next }}
+        </button>
+      </nav>
+    }
+  </section>
+</div>
+
+<!-- Delete confirmation (native modal dialog: Escape cancels, focus returns to the row's button). -->
+<dialog #confirmDialog class="confirm-dialog" [attr.aria-labelledby]="uid + '-confirm-title'" (close)="onDialogClosed()">
+  @if (pendingDelete(); as item) {
+    <h2 [id]="uid + '-confirm-title'">{{ texts().confirm.title.replace('{entity}', entityTexts().singular) }}</h2>
+    <p>{{ texts().confirm.message.replace('{name}', config.name(item)) }}</p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-light" (click)="cancelDelete()">{{ texts().confirm.cancel }}</button>
+      <button type="button" class="btn btn-danger" (click)="confirmDelete()">{{ texts().confirm.accept }}</button>
+    </div>
+  }
+</dialog>
