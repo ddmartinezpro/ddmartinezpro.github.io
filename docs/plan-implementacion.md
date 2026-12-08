@@ -176,7 +176,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
   - Quitar el `@import` de Google Fonts de `styles.css` → `<link rel="preconnect">` + `<link rel="stylesheet">` en `index.html` (o fuentes alojadas en el propio sitio).
   - CV Generator: cargar Poppins de la misma forma y quitar la referencia a Roboto (no se carga).
 
-- [ ] **F3.3 · Alta — Metaetiquetas para compartir y SEO**
+- [x] **F3.3 · Alta — Metaetiquetas para compartir y SEO** *(hecho 2026-12-08: el Post Inspector de LinkedIn muestra la tarjeta de `https://ddmartinezpro.github.io/` con la imagen nítida y el título)*
   - En `index.html`: Open Graph y Twitter Card (título, descripción, imagen `og-image.png` de 1200×630, URL), `canonical`, JSON-LD de tipo `Person` (nombre, puesto, LinkedIn, GitHub, ubicación).
   - `robots.txt` y `sitemap.xml` en `public/`.
   - Depende del dominio final (F0.6). La imagen OG hay que diseñarla.
@@ -184,7 +184,7 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
   - **Hecho 2026-11-07:** Open Graph/Twitter sin URL, JSON-LD `Person`, `robots.txt` y la imagen `public/og-image.jpg` (1200×630, 44 kB; plantilla en `scripts/og-image.html`, se regenera con `npm run og-image`).
   - **Hecho 2026-11-15 con la URL de Cloudflare:** `og:image` y `twitter:image` absolutas, `url` en el JSON-LD, `public/sitemap.xml` (home y las dos demos) y la línea `Sitemap:` en `robots.txt`. El `canonical` lo pone `CanonicalLinkService` según la ruta (sin query ni hash) y no hay `og:url`: todas las rutas sirven el mismo `index.html`, y una URL fija marcaría las demos como copia de la home. Falta que David compruebe la vista previa en el Post Inspector de LinkedIn.
   - **Post Inspector 2026-11-15:** con la URL `workers.dev` responde "Unable to connect to server. Bad DNS, bad gateway, or invalid server address". Desde fuera el sitio responde 200 a `LinkedInBot` (TLS 1.2 y 1.3, HTTP/1.1, IPv4 e IPv6, DNS correcto en Cloudflare y Google, metaetiquetas en el HTML sin JavaScript), así que el fallo parece del lado de LinkedIn con ese host (caché o bloqueo de subdominios compartidos). Si no se arregla reintentando, la solución es un dominio propio en el Worker (Settings → Domains & Routes → Custom domain) y cambiar la URL donde indica CLAUDE.md.
-  - **Post Inspector 2026-12-08 con `https://ddmartinezpro.github.io/`:** ya sale la tarjeta con imagen y título, pero la imagen se veía borrosa: era un JPEG progresivo y LinkedIn mostraba su primera pasada. `npm run og-image` genera ahora un JPEG normal (renderizado a 2x, 4:4:4) y `og:image` lleva `?v=2` para saltarse la caché de LinkedIn. Falta confirmar que se ve nítida.
+  - **Post Inspector 2026-12-08 con `https://ddmartinezpro.github.io/`:** ya sale la tarjeta con imagen y título, pero la imagen se veía borrosa: era un JPEG progresivo y LinkedIn mostraba su primera pasada. `npm run og-image` genera ahora un JPEG normal (renderizado a 2x, 4:4:4) y `og:image` lleva `?v=2` para saltarse la caché de LinkedIn. David confirmó que ya se ve nítida.
   - Lo que se había previsto añadir era:
     ```html
     <link rel="canonical" href="https://DOMINIO/">
