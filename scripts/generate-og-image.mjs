@@ -29,12 +29,20 @@ execFileSync(browser, [
   '--disable-gpu',
   '--hide-scrollbars',
   '--allow-file-access-from-files',
-  '--force-device-scale-factor=1',
+  // Rendered at 2x and scaled down, so small text stays sharp.
+  '--force-device-scale-factor=2',
   '--window-size=1200,630',
   '--virtual-time-budget=8000',
   `--screenshot=${screenshot}`,
   pathToFileURL(resolve('scripts/og-image.html')).href,
 ]);
-await sharp(screenshot).jpeg({ quality: 88, mozjpeg: true }).toFile(output);
+// Baseline (not progressive) JPEG: LinkedIn showed the progressive one as its blurry first scan
+// (sharp's mozjpeg preset forces progressive scans, so its options are set one by one).
+// No chroma subsampling, so coloured text edges don't smear. After regenerating, bump the ?v= of
+// og:image / twitter:image in src/index.html: LinkedIn caches images by URL.
+await sharp(screenshot)
+  .resize(1200, 630, { kernel: 'lanczos3' })
+  .jpeg({ quality: 90, progressive: false, chromaSubsampling: '4:4:4', trellisQuantisation: true, overshootDeringing: true })
+  .toFile(output);
 rmSync(screenshot);
 console.log(`og-image written to ${output}`);

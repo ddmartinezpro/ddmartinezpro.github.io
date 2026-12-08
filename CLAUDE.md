@@ -19,7 +19,7 @@ npm run lint              # angular-eslint over src/**/*.ts and *.html
 npm run format            # Prettier (config in .prettierrc.json)
 npm run images            # assets-src/ originals -> WebP screenshots (480/960/1600/2560) + profile images
 npm run icons             # favicon + PWA icons from src/assets/icons/razamy_logo_icon.svg
-npm run og-image          # public/og-image.jpg from scripts/og-image.html (needs Chrome/Edge)
+npm run og-image          # public/og-image.jpg from scripts/og-image.html (needs Chrome/Edge); then bump ?v= in index.html
 npm run cv-pdfs -- es en  # CV text PDFs into src/assets/cv/ (needs npm start running + Chrome/Edge)
 ```
 
