@@ -55,7 +55,7 @@ Objetivo: el código en GitHub al día, con tests, lint y CI funcionando, y la w
 - [x] **F0.5 · Media — CI con GitHub Actions** *(hecho 2026-11-07; `.github/workflows/ci.yml` en verde en GitHub)*
   - Workflow en push y pull request: `npm ci` → lint → tests headless → `ng build`.
 
-- [x] **F0.6 · Alta — Deploy del front** *(hecho 2026-11-15: https://razamy-s-portfolio.ddmartinezpro.workers.dev)*
+- [x] **F0.6 · Alta — Deploy del front** *(hecho 2026-11-15 en Cloudflare; desde 2026-12-08 la URL pública es https://ddmartinezpro.github.io, en GitHub Pages)*
   - Elegir entre Vercel y Cloudflare Pages (ver [Anexo B](#anexo-b--opciones-de-hosting-gratuito)); ambos sirven para un portfolio personal gratis.
   - **GitHub Pages ya está activado en el repo** (modo antiguo, desde `main` /raíz): publica el README y `docs/` como web Jekyll en `ddmartinezpro.github.io/Razamy-s-Portfolio/`, no la app Angular. Si el front va a Vercel o Cloudflare, desactivarlo en Settings → Pages. Tercera opción: publicar la app en GitHub Pages con un workflow de Actions (gratis, solo estático; requiere `--base-href /Razamy-s-Portfolio/` y copiar `index.html` a `404.html` para las rutas del SPA).
   - Configurar: directorio de salida `dist/razamy-portfolio/browser`, regla de SPA (toda ruta → `index.html`), `ngsw-worker.js` y `ngsw.json` sin caché (`Cache-Control: no-cache`), previews por pull request.
@@ -64,6 +64,7 @@ Objetivo: el código en GitHub al día, con tests, lint y CI funcionando, y la w
   - *Hecho cuando:* la URL pública carga, navega a `/demos/cv-generator` recargando la página sin 404, y la PWA se instala.
   - **Preparado 2026-11-15:** `.node-version` (24.17.0, también lo usa el CI) y `public/_headers` (service worker sin caché + cabeceras básicas).
   - **Hecho 2026-11-15:** en Cloudflare se creó un **Worker** con Workers Builds (`razamy-s-portfolio`), no un proyecto de Pages. El Worker lee `wrangler.jsonc` del repo: sirve `dist/razamy-portfolio/browser` como static assets, con `not_found_handling: "single-page-application"` (sin eso, recargar `/demos/...` da 404) y `workers_dev: true`. En Settings → Build: comando de build `npm run build`, comando de deploy `npx wrangler deploy`, rama `main`. Comprobado tras el primer deploy: todas las rutas (también recargando `/demos/...`) responden con la app, `_headers` se aplica y `ngsw-worker.js` sale con `no-cache`. URL anotada en el README.
+  - **Cambio 2026-12-08 — GitHub Pages:** LinkedIn no genera vista previa de `workers.dev` (ver F3.3), así que el repo pasó a llamarse `ddmartinezpro.github.io` y Pages publica en la raíz desde el job `deploy` del CI (Source: GitHub Actions), tras lint, tests y build. Como Pages no tiene modo SPA, el build copia `index.html` a `404.html` y a `demos/cv-generator.html` / `demos/ventas.html`. Cloudflare sigue desplegando lo mismo como copia; se puede borrar el Worker cuando Pages esté comprobado. Se pierden las cabeceras de `_headers` (Pages no permite configurarlas).
 
 - [x] **F0.7 · Baja — Limpieza de código muerto** *(hecho 2026-11-07, salvo la decisión sobre los logos `razamy_*`)*
   - Quitar `title` de `AppComponent`.
@@ -181,7 +182,9 @@ Objetivo: que nada de lo que ve un visitante parezca roto.
   - Depende del dominio final (F0.6). La imagen OG hay que diseñarla.
   - *Hecho cuando:* el enlace se ve con imagen y texto en LinkedIn (comprobar con su Post Inspector).
   - **Hecho 2026-11-07:** Open Graph/Twitter sin URL, JSON-LD `Person`, `robots.txt` y la imagen `public/og-image.jpg` (1200×630, 44 kB; plantilla en `scripts/og-image.html`, se regenera con `npm run og-image`).
-  - **Hecho 2026-11-15 con la URL de Cloudflare:** `og:image` y `twitter:image` absolutas, `url` en el JSON-LD, `public/sitemap.xml` (home y las dos demos) y la línea `Sitemap:` en `robots.txt`. El `canonical` lo pone `CanonicalLinkService` según la ruta (sin query ni hash) y no hay `og:url`: todas las rutas sirven el mismo `index.html`, y una URL fija marcaría las demos como copia de la home. Falta que David compruebe la vista previa en el Post Inspector de LinkedIn. Lo que se había previsto añadir era:
+  - **Hecho 2026-11-15 con la URL de Cloudflare:** `og:image` y `twitter:image` absolutas, `url` en el JSON-LD, `public/sitemap.xml` (home y las dos demos) y la línea `Sitemap:` en `robots.txt`. El `canonical` lo pone `CanonicalLinkService` según la ruta (sin query ni hash) y no hay `og:url`: todas las rutas sirven el mismo `index.html`, y una URL fija marcaría las demos como copia de la home. Falta que David compruebe la vista previa en el Post Inspector de LinkedIn.
+  - **Post Inspector 2026-11-15:** con la URL `workers.dev` responde "Unable to connect to server. Bad DNS, bad gateway, or invalid server address". Desde fuera el sitio responde 200 a `LinkedInBot` (TLS 1.2 y 1.3, HTTP/1.1, IPv4 e IPv6, DNS correcto en Cloudflare y Google, metaetiquetas en el HTML sin JavaScript), así que el fallo parece del lado de LinkedIn con ese host (caché o bloqueo de subdominios compartidos). Si no se arregla reintentando, la solución es un dominio propio en el Worker (Settings → Domains & Routes → Custom domain) y cambiar la URL donde indica CLAUDE.md.
+  - Lo que se había previsto añadir era:
     ```html
     <link rel="canonical" href="https://DOMINIO/">
     <meta property="og:url" content="https://DOMINIO/">
@@ -405,6 +408,10 @@ Una tarea está terminada cuando, además de su criterio propio:
 | 2026-11-15 | La tarjeta de Ventas enlaza ya a la demo (se quita `comingSoon`): el modo demo funciona sin back público. |
 | 2026-11-15 | Contacto: LinkedIn y GitHub como iconos en la tarjeta; en el footer siguen como texto. |
 | 2026-11-15 | URL pública: https://razamy-s-portfolio.ddmartinezpro.workers.dev. Canonical por ruta desde JS (`CanonicalLinkService`) y sin `og:url`, porque todas las rutas comparten `index.html`. Si se añade un dominio propio, cambiar la URL en los sitios que lista CLAUDE.md. |
+| 2026-12-08 | Subtítulo de la portada y de la imagen OG: "Full Stack Developer · Angular · C#". |
+| 2026-12-08 | Contacto (sustituye a la fila de los iconos): sin botón "Llamar"; botón principal "Enviar email" con icono, que lleva pegado un botón de copiar; debajo LinkedIn y GitHub con icono y texto, a la misma anchura. |
+| 2026-12-08 | Front público en GitHub Pages (https://ddmartinezpro.github.io), con el repo renombrado a `ddmartinezpro.github.io`; Cloudflare queda como copia. Motivo: LinkedIn no lee `workers.dev` y un dominio propio es de pago. |
+| 2026-12-08 | Contacto: sin separador en el botón de email; los botones tienen una franja invisible bajo su borde para que el hover no parpadee al subir 2 px. |
 
 ---
 
@@ -447,6 +454,8 @@ Comprobado con fuentes secundarias en noviembre 2026. **Verificar siempre en la 
 | API .NET | Azure App Service F1 | .NET nativo; 60 min de CPU al día; no apto para producción; pide tarjeta. |
 | API .NET | Koyeb | Información contradictoria sobre si se duerme; verificar. |
 | API JS/TS | Cloudflare Workers + D1 | Muy generoso y no se duerme, pero no ejecuta .NET. |
+| API .NET | Cloudflare Containers | Ejecuta cualquier contenedor, pero solo con el plan Workers Paid (5 USD/mes); no hay versión gratis (comprobado 2026-12-08). |
+| Front | GitHub Pages | Gratis y solo estático (sin back). LinkedIn genera bien la vista previa de `github.io`, a diferencia de `workers.dev` (2026-11-15). |
 | Base de datos | Neon / Supabase | Postgres gratis (Supabase pausa proyectos inactivos). |
 | Base de datos | Render Postgres (free) | Caduca a los 30 días; no recomendado. |
 

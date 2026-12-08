@@ -253,38 +253,39 @@
     </div>
 
     <div class="contact-actions">
-      <a class="button primary cta-pulse" [href]="'mailto:' + contact.email">{{ content().contactActions.email }}</a>
-      <button type="button" class="button ghost" (click)="copyEmail()">
-        @switch (emailCopyState()) {
-          @case ('copied') { {{ content().contactActions.emailCopied }} }
-          @case ('failed') { {{ content().contactActions.copyFailed }} }
-          @default { {{ content().contactActions.copyEmail }} }
-        }
-      </button>
-      <a class="button ghost" [href]="'tel:' + contact.phone.replaceAll(' ', '')">{{ content().contactActions.phone }}</a>
-      <!-- Platform icons (the footer keeps the text links); the name is announced via aria-label. -->
-      <div class="social-links">
-        <a
-          class="button ghost icon-button"
-          [href]="contact.linkedinUrl"
-          target="_blank"
-          rel="noreferrer"
-          [attr.aria-label]="content().contactActions.linkedin"
-          [attr.title]="content().contactActions.linkedin"
-        >
-          <span class="social-icon" style="--icon: url(assets/icons/brand-linkedin.svg)" aria-hidden="true"></span>
+      <!-- One pill, two targets: write (mailto) and copy, since mailto does nothing without a mail app. -->
+      <div class="button primary cta-pulse email-action">
+        <a class="email-send" [href]="'mailto:' + contact.email">
+          <span class="social-icon" style="--icon: url(assets/icons/mail.svg)" aria-hidden="true"></span>
+          @switch (emailCopyState()) {
+            @case ('copied') { {{ content().contactActions.emailCopied }} }
+            @case ('failed') { {{ content().contactActions.copyFailed }} }
+            @default { {{ content().contactActions.email }} }
+          }
         </a>
-        <a
-          class="button ghost icon-button"
-          [href]="contact.githubUrl"
-          target="_blank"
-          rel="noreferrer"
-          [attr.aria-label]="content().contactActions.github"
-          [attr.title]="content().contactActions.github"
+        <button
+          type="button"
+          class="email-copy"
+          [class.copied]="emailCopyState() === 'copied'"
+          [attr.aria-label]="content().contactActions.copyEmail"
+          [attr.title]="content().contactActions.copyEmail"
+          (click)="copyEmail()"
         >
-          <span class="social-icon" style="--icon: url(assets/icons/brand-github.svg)" aria-hidden="true"></span>
-        </a>
+          <span
+            class="social-icon"
+            [style.--icon]="emailCopyState() === 'copied' ? 'url(assets/icons/check.svg)' : 'url(assets/icons/copy.svg)'"
+            aria-hidden="true"
+          ></span>
+        </button>
       </div>
+      <a class="button ghost" [href]="contact.linkedinUrl" target="_blank" rel="noreferrer">
+        <span class="social-icon" style="--icon: url(assets/icons/brand-linkedin.svg)" aria-hidden="true"></span>
+        {{ content().contactActions.linkedin }}
+      </a>
+      <a class="button ghost" [href]="contact.githubUrl" target="_blank" rel="noreferrer">
+        <span class="social-icon" style="--icon: url(assets/icons/brand-github.svg)" aria-hidden="true"></span>
+        {{ content().contactActions.github }}
+      </a>
     </div>
     <!-- Announces the copy result to screen readers (the button label changes too). -->
     <span class="sr-only" aria-live="polite">

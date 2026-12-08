@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # PR runs replace each other; a deploy from main is never cut off halfway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -31,3 +32,36 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      # GitHub Pages has no SPA mode: unknown paths get 404.html, and /demos/x is served from demos/x.html.
+      # Copying index.html there lets deep links load the app (the demos with status 200). Add new routes here
+      # and to public/sitemap.xml. _headers is only for the Cloudflare copy of the site.
+      - name: Prepare GitHub Pages output
+        if: github.event_name == 'push'
+        working-directory: dist/razamy-portfolio/browser
+        run: |
+          cp index.html 404.html
+          mkdir -p demos
+          cp index.html demos/cv-generator.html
+          cp index.html demos/ventas.html
+          rm -f _headers
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: dist/razamy-portfolio/browser
+
+  # Publishes https://ddmartinezpro.github.io after lint, tests and build pass on main.
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

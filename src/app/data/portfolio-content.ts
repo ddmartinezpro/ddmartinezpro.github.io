@@ -96,7 +96,6 @@ export interface PortfolioContent {
     copyEmail: string;
     emailCopied: string;
     copyFailed: string;
-    phone: string;
     linkedin: string;
     github: string;
   };
@@ -105,7 +104,6 @@ export interface PortfolioContent {
 export const portfolioContact = {
   name: 'David Díaz Martínez',
   email: 'lnkddmartinez@gmail.com',
-  phone: '+53 59283769',
   location: 'Villa Clara, Cuba',
   linkedinUrl: 'https://www.linkedin.com/in/david-d%C3%ADaz-mart%C3%ADnez-3b0b71321/',
   githubUrl: 'https://github.com/ddmartinezpro',
@@ -144,7 +142,7 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
       switchLanguage: 'cambiar a inglés',
     },
     hero: {
-      eyebrow: 'Full Stack Developer · Angular · TypeScript',
+      eyebrow: 'Full Stack Developer · Angular · C#',
       title: 'Desarrollo aplicaciones web de calidad.',
       subtitle:
         'Desarrollador web con experiencia en sistemas de gestión, supply chain, tickets y herramientas internas.',
@@ -314,7 +312,6 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
       copyEmail: 'Copiar email',
       emailCopied: '¡Email copiado!',
       copyFailed: 'No se pudo copiar',
-      phone: 'Llamar',
       linkedin: 'LinkedIn',
       github: 'GitHub',
     },
@@ -348,7 +345,7 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
       switchLanguage: 'switch to Spanish',
     },
     hero: {
-      eyebrow: 'Full Stack Developer · Angular · TypeScript',
+      eyebrow: 'Full Stack Developer · Angular · C#',
       title: 'I build high-quality web applications.',
       subtitle:
         'Web developer experienced in management systems, supply chain platforms, ticketing apps and internal tools.',
@@ -518,7 +515,6 @@ export const portfolioContent: Record<PortfolioLanguage, PortfolioContent> = {
       copyEmail: 'Copy email',
       emailCopied: 'Email copied!',
       copyFailed: "Couldn't copy",
-      phone: 'Call',
       linkedin: 'LinkedIn',
       github: 'GitHub',
     },

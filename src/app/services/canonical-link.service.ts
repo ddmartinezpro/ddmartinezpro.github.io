@@ -2,7 +2,7 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 /** Public origin of the site. Canonical links always point here, whichever host served the page. */
-export const SITE_URL = 'https://razamy-s-portfolio.ddmartinezpro.workers.dev';
+export const SITE_URL = 'https://ddmartinezpro.github.io';
 
 /**
  * Keeps `<link rel="canonical">` in sync with the current route. Every route is served by the same index.html, so a

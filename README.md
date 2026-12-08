@@ -2,7 +2,7 @@
 
 Portfolio personal de **David Díaz Martínez**, desarrollador web Full Stack especializado en Angular y TypeScript. Muestra experiencia, stack, proyectos y demos interactivas, en español e inglés y con tema claro/oscuro.
 
-> 🌐 Web publicada: **https://razamy-s-portfolio.ddmartinezpro.workers.dev**
+> 🌐 Web publicada: **https://ddmartinezpro.github.io**
 
 ## Características
 
