@@ -413,6 +413,7 @@ Una tarea está terminada cuando, además de su criterio propio:
 | 2026-12-08 | Contacto (sustituye a la fila de los iconos): sin botón "Llamar"; botón principal "Enviar email" con icono, que lleva pegado un botón de copiar; debajo LinkedIn y GitHub con icono y texto, a la misma anchura. |
 | 2026-12-08 | Front público en GitHub Pages (https://ddmartinezpro.github.io), con el repo renombrado a `ddmartinezpro.github.io`; Cloudflare queda como copia. Motivo: LinkedIn no lee `workers.dev` y un dominio propio es de pago. |
 | 2026-12-08 | Contacto: sin separador en el botón de email; los botones tienen una franja invisible bajo su borde para que el hover no parpadee al subir 2 px. |
+| 2026-12-08 | Los CV (ES/EN, formatos visual y AWS) incluyen el enlace al portfolio (`personal.website`, se muestra sin `https://`); PDF regenerados. |
 
 ---
 

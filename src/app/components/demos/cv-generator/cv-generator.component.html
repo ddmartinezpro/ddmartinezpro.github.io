@@ -113,7 +113,7 @@
                 }
                 <p>{{ cvData().personal.phone }}</p>
                 @if (cvData().personal.website) {
-                  <p>{{ cvData().personal.website }}</p>
+                  <p><a [href]="cvData().personal.website">{{ displayUrl(cvData().personal.website) }}</a></p>
                 }
                 @for (profile of cvData().profiles; track $index) {
                   <p><a [attr.href]="profile.url || null">{{ profile.username }} ({{ profile.network }})</a></p>
@@ -242,7 +242,7 @@
                 @if (cvData().personal.website) {
                   <div>
                     <img src="assets/icons/world.svg" alt="">
-                    <a [href]="cvData().personal.website"><p>{{ cvData().personal.website }}</p></a>
+                    <a [href]="cvData().personal.website"><p>{{ displayUrl(cvData().personal.website) }}</p></a>
                   </div>
                 }
               </div>

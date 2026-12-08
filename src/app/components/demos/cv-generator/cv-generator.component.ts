@@ -263,6 +263,11 @@ export class CvGeneratorComponent {
     }
   }
 
+  /** Web addresses are printed without "https://" and the trailing slash; the link keeps the full URL. */
+  displayUrl(url: string): string {
+    return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  }
+
   /** Text PDF: the browser's print dialog ("Save as PDF"); print styles keep only the A4 sheet. */
   printPdf(): void {
     window.print();
